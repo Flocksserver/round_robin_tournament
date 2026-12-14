@@ -5,7 +5,7 @@
 //! Each player is represented by a usize number.
 //! # Example
 //! ```
-//! use round_robin_tournament::round_robin_tournament::draw;
+//! use round_robin_tournament::draw;
 //!
 //! let tournament: Vec<Vec<(usize, usize)>> = draw(10);
 //! // First round with 5 matches
@@ -15,12 +15,15 @@
 //!
 //! ```
 //!
+pub use round_robin_tournament::draw;
+
 pub mod round_robin_tournament {
     /// Implementation of the round robin tournament algorithm.
     ///
     /// For a given `number_of_players` it returns the pairs and rounds.
     /// For an odd number of players, the algorithm calculates with `number_of_players` + 1.
     /// So you have to make sure that the player who plays against the highest number has a bye.
+    /// For 0 players the result is empty.
     /// # Example
     /// ```
     /// use round_robin_tournament::round_robin_tournament::draw;
@@ -38,30 +41,30 @@ pub mod round_robin_tournament {
     /// */
     /// ```
     pub fn draw(number_of_players: usize) -> Vec<Vec<(usize, usize)>> {
-        let nop = if number_of_players % 2 == 0 { number_of_players } else { number_of_players + 1 };
+        if number_of_players == 0 {
+            return Vec::new();
+        }
+        let nop = number_of_players + number_of_players % 2;
         let mut players: Vec<usize> = (0..nop).collect();
 
         let mut rounds: Vec<Vec<(usize, usize)>> = Vec::new();
-        let fixed_player = players.pop().unwrap().clone();
+        let fixed_player = players.pop().unwrap();
+        let half = (nop - 2) / 2;
         for i in 0..(nop - 1) {
             let mut pairs = Vec::new();
-            if i != 0 { players.rotate_left(1) }
+            if i != 0 {
+                players.rotate_left(1)
+            }
 
             let mut players_clone = players.clone();
             players_clone.rotate_left(1);
 
             let first = players_clone.pop().unwrap();
-            pairs.push((first.clone(), fixed_player.clone()));
+            pairs.push((first, fixed_player));
 
-            let split_list = players_clone.split_at_mut(((nop - 2) / 2) as usize);
-            split_list.1.reverse();
-            for j in 0..((nop - 2) / 2) {
-                let a: Option<&usize> = split_list.0.get(j as usize);
-                let b: Option<&usize> = split_list.1.get(j as usize);
-                if a.is_some() && b.is_some() {
-                    pairs.push((a.unwrap().clone(), b.unwrap().clone()))
-                }
-            }
+            let (left, right) = players_clone.split_at_mut(half);
+            right.reverse();
+            pairs.extend(left.iter().copied().zip(right.iter().copied()));
             rounds.push(pairs)
         }
         rounds
@@ -89,7 +92,6 @@ mod tests {
     #[test]
     fn round_robin_10_player() {
         let result = draw(10);
-        result.iter().for_each(|r|{println!("{:?}", r);});
         assert_eq!(result, tournament_test_data());
     }
 
@@ -97,5 +99,48 @@ mod tests {
     fn round_robin_9_player() {
         let result = draw(9);
         assert_eq!(result, tournament_test_data());
+    }
+
+    #[test]
+    fn no_players() {
+        assert!(draw(0).is_empty());
+    }
+
+    #[test]
+    fn one_player_has_a_bye() {
+        assert_eq!(draw(1), vec![vec![(0, 1)]]);
+    }
+
+    #[test]
+    fn every_pair_meets_exactly_once() {
+        for number_of_players in 1..=40 {
+            let rounds = draw(number_of_players);
+            let n = number_of_players + number_of_players % 2;
+            assert_eq!(rounds.len(), n - 1);
+            let mut met = vec![vec![0; n]; n];
+            for round in &rounds {
+                assert_eq!(round.len(), n / 2);
+                let mut playing = vec![false; n];
+                for &(a, b) in round {
+                    assert!(!playing[a] && !playing[b], "player twice in one round");
+                    playing[a] = true;
+                    playing[b] = true;
+                    met[a][b] += 1;
+                    met[b][a] += 1;
+                }
+            }
+            for (a, row) in met.iter().enumerate() {
+                for (b, &count) in row.iter().enumerate() {
+                    assert_eq!(
+                        count,
+                        usize::from(a != b),
+                        "{} players: {} vs {}",
+                        number_of_players,
+                        a,
+                        b
+                    );
+                }
+            }
+        }
     }
 }

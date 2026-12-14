@@ -1,6 +1,6 @@
 [![crates.io](https://img.shields.io/crates/v/round_robin_tournament.svg)](https://crates.io/crates/round_robin_tournament)
 [![Documentation](https://docs.rs/round_robin_tournament/badge.svg)](https://docs.rs/round_robin_tournament)
-[![Workflow](https://github.com/flocksserver/round_robin_tournament/workflows/Rust/badge.svg)](https://github.com/flocksserver/round_robin_tournament/workflows/Rust/badge.svg)
+[![Workflow](https://github.com/Flocksserver/round_robin_tournament/actions/workflows/rust.yml/badge.svg)](https://github.com/Flocksserver/round_robin_tournament/actions/workflows/rust.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -12,9 +12,9 @@ Small library to get a round robin schedule for n players.
 ## Example
 
 ```rust
-use round_robin_tournament::round_robin_tournament::draw;
+use round_robin_tournament::draw;
 
-let tournament: Vec<Vec<(u32, u32)>> = draw(10);
+let tournament: Vec<Vec<(usize, usize)>> = draw(10);
 // First round with 5 matches
 let first_round = tournament.first().unwrap();
 // First match with player id 0 against player id 9
@@ -31,8 +31,10 @@ let first_match = first_round.first().unwrap();
 [(7, 9), (8, 6), (0, 5), (1, 4), (2, 3)]
 [(8, 9), (0, 7), (1, 6), (2, 5), (3, 4)]
 */
-
 ```
+
+For an odd number of players the highest player id is a bye: whoever plays against it
+has a break in that round.
 
 ## License
 
