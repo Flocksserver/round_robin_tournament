@@ -36,6 +36,46 @@ let first_match = first_round.first().unwrap();
 For an odd number of players the highest player id is a bye: whoever plays against it
 has a break in that round.
 
+## Home and away, byes, double round robin
+
+`schedule` returns `Pairing`s with a home and an away player (home team in a league, left side
+of the score sheet, white in chess). Every player alternates between home and away from round to
+round, with at most one exception, and has the same number of home games, give or take one.
+For an odd number of players every round ends with an explicit `Pairing::Bye`.
+
+```rust
+use round_robin_tournament::{schedule, Pairing};
+
+let rounds: Vec<Vec<Pairing>> = schedule(6);
+assert_eq!(rounds[0][0], Pairing::Match { home: 0, away: 5 });
+/*
+Round 1: 0 - 5, 1 - 4, 2 - 3
+Round 2: 5 - 3, 0 - 1, 4 - 2
+Round 3: 1 - 5, 2 - 0, 3 - 4
+Round 4: 5 - 4, 0 - 3, 1 - 2
+Round 5: 2 - 5, 4 - 0, 3 - 1
+*/
+```
+
+With 5 players:
+
+```text
+Round 1: 1 - 4, 2 - 3, bye 0
+Round 2: 0 - 1, 4 - 2, bye 3
+Round 3: 2 - 0, 3 - 4, bye 1
+Round 4: 0 - 3, 1 - 2, bye 4
+Round 5: 4 - 0, 3 - 1, bye 2
+```
+
+`double_schedule` plays every pair twice: the rounds of `schedule`, then the same rounds with
+home and away swapped.
+
+Run the example with any number of players:
+
+```sh
+cargo run --example schedule -- 6
+```
+
 ## License
 
 Licensed under either of
