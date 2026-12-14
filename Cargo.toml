@@ -1,13 +1,13 @@
 [package]
 name = "round_robin_tournament"
-version = "0.3.2"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.56"
 authors = ["Marcel Kaufmann <flocksserver@gmail.com>"]
-description = "Small library to get a round robin schedule for n players."
+description = "Small library to get a round robin schedule for n players, with balanced home and away games, explicit byes and double round robin."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Flocksserver/round_robin_tournament"
 exclude = [".github", "Makefile", "*.iml"]
-keywords = ["round", "robin", "tournament", "sport"]
+keywords = ["round-robin", "tournament", "schedule", "league", "sport"]
 
 [dependencies]
