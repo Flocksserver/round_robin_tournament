@@ -13,7 +13,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - uses: dtolnay/rust-toolchain@stable
       with:
         components: clippy, rustfmt
@@ -27,7 +27,10 @@ jobs:
   msrv:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: dtolnay/rust-toolchain@1.56
+    - uses: actions/checkout@v7
+    # the toolchain as input, Dependabot reads a version tag as the version of the action
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: "1.56"
     - name: Build with the minimum supported Rust version
       run: cargo build
